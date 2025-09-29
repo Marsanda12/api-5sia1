@@ -22,6 +22,16 @@ Route::get('/products/semuanya', [ProductController::class, 'index']);
 //2. cari produk tersedia berdasarkan nama
 Route::get('/products/cari',[ProductController::class,'search']);
 
+//Tugas CRUD Marsanda Salsabila Ramadani
+//3. CREATE (buat / tambah produk baru)
+Route::post('/products/buat',[productController::class,'store']);
+//4.READ (ambil produk berdasarkan id)
+Route::get('/products/item/{id}',[productController::class,'show']);
+//5. UPDATE (update produk berdasarkan id)
+Route::put('/products/update/{id}',[productController::class,'update']);
+//6. DELETE (hapus produk berdasarkan id)
+Route::delete('/products/hapus/{id}',[productController::class,'destroy']);
+
 // route ambil semua data user
 Route::get('/users', function () {
     //panggil semua data user dan simpan dalam variabel 4users

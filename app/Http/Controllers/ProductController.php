@@ -81,15 +81,32 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+         try {
+            $validated = $request->validate([
+                'name' => 'required|max:255',
+                'price' => 'required|numeric',
+                'stock' => 'required|integer',
+                'user_id' => 'required|exists:users,id',
+            ]);
+
+            $product = Product::create($validated);
+            return response()->json(['pesan' => 'Produk berhasil ditambahkan', 'data' => $product], 201);
+
+        } catch (ValidationException $e) {
+            return response()->json(['errors' => $e->validator->errors()], 422);
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Product $product)
+    public function show($id)
     {
-        //
+        $product = Product::with('user')->find($id);
+        if (!$product) {
+            return response()->json(['pesan' => 'Produk tidak ditemukan'], 404);
+        }
+        return response()->json($product);
     }
 
     /**
@@ -103,16 +120,41 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $product)
+    public function update(Request $request, $id)
     {
-        //
+         $product = Product::find($id);
+        if (!$product) {
+            return response()->json(['pesan' => 'Produk tidak ditemukan'], 404);
+        }
+
+        try {
+            $validated = $request->validate([
+                'name' => 'max:255',
+                'price' => 'numeric',
+                'stock' => 'integer',
+                'user_id' => 'exists:users,id',
+            ]);
+
+            $product->update($validated);
+            return response()->json(['pesan' => 'Produk berhasil diupdate', 'data' => $product]);
+
+        } catch (ValidationException $e) {
+            return response()->json(['errors' => $e->validator->errors()], 422);
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy($id)
     {
-        //
+                $product = Product::find($id);
+        if (!$product) {
+            return response()->json(['pesan' => 'Produk tidak ditemukan'], 404);
+        }
+
+        $product->delete();
+        return response()->json(['pesan' => 'Produk berhasil dihapus']);
+    
     }
 }
